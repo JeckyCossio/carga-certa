@@ -72,47 +72,16 @@
     return r;
   }
 
-  function simboloColado(bruto, inicio, fim) {
-    const ant = inicio > 0 ? bruto[inicio - 1] : '';
-    const dep = fim < bruto.length ? bruto[fim] : '';
-    if (ALF.includes(ant) || ALF.includes(dep)) throw new Error('símbolo colado no código: peça para repetir');
-  }
   function extrairRelato(txt) {
+    // Cada token é contíguo. Espaço, quebra de linha e pontuação separam.
+    // "Carga Certa" não cola no código: são outras palavras.
     const bruto = String(txt || '').toUpperCase();
+    const tokens = bruto.split(/[^0-9A-HJKMNP-TV-Z-]+/).filter(Boolean);
     let formaSemControle = false;
-    try { return lerRelato(bruto); } catch (e) {
-      if (/não canônico|símbolo colado/.test(e.message)) throw e;
-      if (/controle não confere/.test(e.message)) formaSemControle = true;
-    }
-    const reH = /[A-HJKMNP-TV-Z]{1,3}\d{1,3}-T\d{6}-P\d{1,4}-A\d{1,5}-R\d{1,5}-K\d{1,5}-D[01]-M\d{1,3}-[0-9A-HJKMNP-TV-Z]{2}/g;
-    let achou;
-    while ((achou = reH.exec(bruto))) {
-      try {
-        const r = lerRelato(achou[0]);
-        simboloColado(bruto, achou.index, achou.index + achou[0].length);
-        return r;
-      } catch (e) {
-        if (/símbolo colado|não canônico/.test(e.message)) throw e;
+    for (const tok of tokens) {
+      try { return lerRelato(tok); } catch (e) {
+        if (/não canônico/.test(e.message)) throw e;
         if (/controle não confere/.test(e.message)) formaSemControle = true;
-      }
-    }
-    // Forma compacta, mas a vizinhança é a do texto original: espaço e pontuação separam, símbolo colado não.
-    const idxs = [];
-    for (let i = 0; i < bruto.length; i++) if (ALF.includes(bruto[i])) idxs.push(i);
-    const compact = idxs.map(i => bruto[i]).join('');
-    for (let i = 0; i < compact.length; i++) {
-      const fim = Math.min(compact.length, i + 48);
-      for (let j = Math.max(i + 20, 0); j <= fim; j++) {
-        try {
-          const r = lerRelato(compact.slice(i, j));
-          const rawIni = idxs[i], rawFim = idxs[j - 1];
-          if (i > 0 && rawIni - idxs[i - 1] === 1) throw new Error('símbolo colado no código: peça para repetir');
-          if (j < idxs.length && idxs[j] - rawFim === 1) throw new Error('símbolo colado no código: peça para repetir');
-          return r;
-        } catch (e) {
-          if (/símbolo colado|não canônico/.test(e.message)) throw e;
-          if (/controle não confere/.test(e.message)) formaSemControle = true;
-        }
       }
     }
     if (formaSemControle) throw new Error('controle não confere, peça para repetir');
@@ -142,6 +111,8 @@
 
   function instanteDoRelato(r, agora) {
     const a = new Date(agora);
+    const nesteMes = new Date(a.getFullYear(), a.getMonth(), r.dia, r.hora, r.min);
+    if (nesteMes.getDate() === r.dia && nesteMes.getTime() > agora) throw new Error('horário no futuro: confira o relógio');
     for (let dm = 0; dm <= 2; dm++) {
       const d = new Date(a.getFullYear(), a.getMonth() - dm, r.dia, r.hora, r.min);
       if (d.getDate() === r.dia && d.getTime() <= agora) return d.getTime();

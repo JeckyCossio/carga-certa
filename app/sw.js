@@ -1,4 +1,4 @@
-const C = 'cc-apresentacao-v5';
+const C = 'cc-apresentacao-v6';
 const A = ['./', 'index.html', 'estilo.css', 'app.js', 'motor.js', 'central.js', 'cenario_demo.js', 'qrcode.js', 'jsQR.js', 'manifest.json', 'icone180.png', 'icone512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(A)));

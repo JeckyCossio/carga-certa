@@ -137,18 +137,41 @@ test('SMS: o código é extraído do texto e um SMS sem código é recusado', ()
   assert.throws(() => CC.extrairRelato('cheguei bem, sem código'));
 });
 
-test('símbolo a mais no fim é controle que não confere, no ditado e no SMS', () => {
+test('símbolo a mais no fim é o mesmo erro no ditado e no SMS', () => {
   const ditado = CC.codificarRelato(demo);
   const compacto = CC.paraQR(ditado);
-  assert.throws(() => CC.lerRelato(compacto + '0'), /controle não confere/);
-  assert.throws(() => CC.lerRelato(ditado + '0'), /controle não confere/);
-  assert.throws(() => CC.extrairRelato(compacto + '0'), /controle não confere|símbolo colado/);
-  assert.throws(() => CC.extrairRelato(ditado + '0'), /controle não confere|símbolo colado/);
-  assert.throws(() => CC.extrairRelato('aviso ' + compacto + '0 fim'), /símbolo colado/);
+  const msg = /controle não confere, peça para repetir/;
+  assert.throws(() => CC.lerRelato(compacto + '0'), msg);
+  assert.throws(() => CC.lerRelato(ditado + '0'), msg);
+  assert.throws(() => CC.extrairRelato(compacto + '0'), msg);
+  assert.throws(() => CC.extrairRelato(ditado + '0'), msg);
+  assert.throws(() => CC.extrairRelato('Carga Certa ' + ditado + '0'), msg);
+  assert.throws(() => CC.extrairRelato('aviso ' + compacto + '0 fim'), msg);
   const ruim = ditado.slice(0, -1) + (ditado.endsWith('A') ? 'B' : 'A');
-  assert.throws(() => CC.lerRelato(ruim), /controle não confere, peça para repetir/);
-  assert.throws(() => CC.extrairRelato('central: ' + ruim + ' fim'), /controle não confere, peça para repetir/);
-  assert.equal(CC.extrairRelato('Carga Certa ' + compacto + ' recebido').A, 60);
+  assert.throws(() => CC.lerRelato(ruim), msg);
+  assert.throws(() => CC.extrairRelato('central: ' + ruim + ' fim'), msg);
+});
+
+test('SMS do botão: Carga Certa não cola no código', () => {
+  const c = CC.codificarRelato(demo);
+  const corpo = 'Carga Certa ' + c;
+  for (const href of [
+    'sms:51999990000&body=' + encodeURIComponent(corpo),
+    'sms:51999990000?body=' + encodeURIComponent(corpo),
+  ]) {
+    const body = decodeURIComponent(href.split(/[?&]body=/)[1]);
+    assert.equal(CC.extrairRelato(body).n, 17);
+    assert.equal(CC.extrairRelato(body).ctl, c.slice(-2));
+  }
+  assert.equal(CC.extrairRelato('antes\n' + c.toLowerCase() + '\ndepois').A, 60);
+  assert.equal(CC.extrairRelato('texto antes ' + c.replace(/-/g, '') + ' texto depois').P, 120);
+  assert.equal(CC.extrairRelato('Carga\nCerta\n' + c).M, 2);
+});
+
+test('horário depois do relógio, no mesmo dia, é futuro', () => {
+  const agora = new Date(2024, 10, 6, 21, 45).getTime();
+  assert.throws(() => CC.instanteDoRelato({ dia: 6, hora: 21, min: 50 }, agora), /horário no futuro: confira o relógio/);
+  assert.equal(CC.instanteDoRelato({ dia: 6, hora: 21, min: 45 }, agora), agora);
 });
 
 test('plausibilidade bloqueante em A, R, M, P e K, também no 1º relato', () => {

@@ -23,7 +23,7 @@ Os números já estão certos: abrigo C, relato 17, 120 pessoas, 60 L, 90 refei�
 
 No notebook, aba **Central**. O seletor de água está em **3 L**. O manifesto da esquerda é o plano com o dado velho do C (a tela diz dado de 30,0 h). Nesse plano, antes do relato novo, o C leva 190 L.
 
-1. Cole o SMS inteiro no campo **SMS recebido** (ou dite o código no campo **Código ditado** e use **Decodificar código**). Um símbolo a mais no fim desse campo é recusado: "controle não confere". Não confirme um aviso se a mensagem for essa.
+1. Cole no campo **SMS recebido** o texto do botão **Enviar por SMS** (`Carga Certa` e o código). Um símbolo a mais no fim, no SMS ou no código ditado, mostra na tela: "Recusado: controle não confere, peça para repetir". Não confirme um aviso se a mensagem for essa.
 2. Toque em **Extrair código do SMS**.
 3. Aparece o aviso: a água e as refeições caíram mais que 2×. Toque em **Confirmo estes números**. Sem esse toque o código não entra no manifesto.
 4. Aponte a coluna **Depois**, em verde, ainda em 3 L: o C passa à frente e **leva 300 L** (limite do que consegue receber e guardar). O B **leva 300 L**, também no limite. O D **leva 100 L** e o A **leva 0 L**, os dois com caminhão cheio.
@@ -32,7 +32,7 @@ A faixa de água do C fecha em 60 L dos dois lados. A barra mostra a ponta pessi
 
 ## 2:00 — Os 15 litros e o recibo
 
-1. Abra **Entrega, parâmetros e planilha** e troque a água para **15 L**. A coluna **Depois** muda. Não diga que o caminhão continua igual.
+1. Abra **Detalhes / parâmetros** e troque a água para **15 L**. A coluna **Depois** muda. Não diga que o caminhão continua igual.
 2. Fale só o que os cartões mostram:
 
 > Com 15 L por pessoa por dia, B e D estão em 0,0 h. O C fica entre 0,6 h e 1,3 h. O A fica entre 2,8 h e 3,8 h.

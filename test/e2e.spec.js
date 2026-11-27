@@ -84,7 +84,7 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   await expect(page.locator('#cards article[data-id="C"]')).toContainText('60 L');
   await page.screenshot({ path: path.join(pasta, 'manifesto.png'), fullPage: true });
 
-  await page.locator('details').filter({ hasText: 'Entrega, parâmetros' }).locator('summary').click();
+  await page.locator('details').filter({ hasText: 'Detalhes / parâmetros' }).locator('summary').click();
   await page.selectOption('#pAgua', '15');
   await expect(page.locator('#manDepois tr[data-id="B"] .leva')).toHaveText('300 L');
   await expect(page.locator('#manDepois tr[data-id="D"] .leva')).toHaveText('250 L');
@@ -112,6 +112,86 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   const spell = await page.locator('#cIn, #vIn, #smsIn').evaluateAll(els => els.map(el => el.getAttribute('spellcheck') === 'false' && el.getAttribute('autocomplete') === 'off' && el.getAttribute('autocorrect') === 'off'));
   expect(spell).toEqual([true, true, true]);
   expect(erros).toEqual([]);
+});
+
+test('roteiro da demo, só com o que a tela gera', async ({ page, context }) => {
+  await offline(page, context);
+  await expect(page.locator('.lead')).toContainText('código de 30 símbolos');
+  await expect(page.locator('.lead')).toContainText('recibo curto; dois caracteres de eco conferem o relato');
+  await expect(page.locator('#fAb')).toHaveValue('C');
+  await expect(page.locator('#fN')).toHaveValue('17');
+  await expect(page.locator('#fP')).toHaveValue('120');
+  await expect(page.locator('#fA')).toHaveValue('60');
+  await expect(page.locator('#fT')).toHaveValue('21:45');
+  await page.click('#gerar');
+  await expect(page.locator('#dita')).toContainText('QR com 30 símbolos');
+  await expect(page.locator('#dita')).toContainText('controle M 4');
+  const href = await page.getAttribute('#sms', 'href');
+  const body = decodeURIComponent(href.split(/[?&]body=/)[1]);
+  expect(body.startsWith('Carga Certa ')).toBe(true);
+
+  await page.click('#abaCentral');
+  await expect(page.locator('.ficha')).toHaveText('cenário fictício');
+  await expect(page.locator('#pAgua')).toHaveValue('3');
+  await expect(page.locator('#cards article[data-id="C"]')).toContainText('30,0');
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('190 L');
+  await expect(page.locator('body')).toContainText('Faixa pessimista');
+  await expect(page.locator('body')).toContainText('Eco: 2 caracteres');
+
+  await page.fill('#smsIn', body);
+  await page.click('#smsExtrair');
+  await expect(page.locator('#gate')).toBeVisible();
+  await expect(page.locator('#gateLista')).toContainText('Água');
+  await expect(page.locator('#gateLista')).toContainText('Refeições');
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('190 L');
+  await page.click('#confirmo');
+  await expect(page.locator('#cMsg')).toContainText('Entrou no manifesto');
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('300 L');
+  await expect(page.locator('#manDepois tr[data-id="B"] .leva')).toHaveText('300 L');
+  await expect(page.locator('#manDepois tr[data-id="D"] .leva')).toHaveText('100 L');
+  await expect(page.locator('#manDepois tr[data-id="A"] .leva')).toHaveText('0 L');
+  await expect(page.locator('#cards article[data-id="C"]')).toContainText('332 L');
+  await expect(page.locator('#cards article[data-id="C"]')).toContainText('429 L');
+  await expect(page.locator('#cards article[data-id="C"]')).toContainText('60 L');
+
+  await page.locator('details').filter({ hasText: 'Detalhes / parâmetros' }).locator('summary').click();
+  await page.selectOption('#pAgua', '15');
+  await expect(page.locator('#cards article[data-id="B"]')).toContainText('0,0–0,0');
+  await expect(page.locator('#cards article[data-id="D"]')).toContainText('0,0–0,0');
+  await expect(page.locator('#cards article[data-id="C"]')).toContainText('0,6–1,3');
+  await expect(page.locator('#cards article[data-id="A"]')).toContainText('2,8–3,8');
+  await expect(page.locator('#manDepois tr[data-id="B"] .leva')).toHaveText('300 L');
+  await expect(page.locator('#manDepois tr[data-id="D"] .leva')).toHaveText('250 L');
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('150 L');
+  await expect(page.locator('#manDepois tr[data-id="A"] .leva')).toHaveText('0 L');
+  await page.selectOption('#pAgua', '3');
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('300 L');
+  await page.fill('#sai', '22:15');
+  await page.fill('#vM', '2');
+  await page.click('#visto');
+  await expect(page.locator('#codVis')).toContainText('A300');
+
+  const vis = (await page.textContent('#codVis')).trim();
+  await page.click('#abaAbrigo');
+  await page.fill('#vIn', vis);
+  await page.click('#conferir');
+  await expect(page.locator('#vMsg')).toContainText('Recibo conferido');
+  await expect(page.locator('#vMsg')).toContainText('2 caracteres de eco');
+});
+
+test('horário no futuro não entra no manifesto', async ({ page, context }) => {
+  await offline(page, context);
+  await page.fill('#fT', '21:50');
+  await page.click('#gerar');
+  const href = await page.getAttribute('#sms', 'href');
+  const body = decodeURIComponent(href.split(/[?&]body=/)[1]);
+  await page.click('#abaCentral');
+  await page.fill('#smsIn', body);
+  await page.click('#smsExtrair');
+  await expect(page.locator('#cMsg')).toHaveText('Recusado: horário no futuro: confira o relógio');
+  await expect(page.locator('#cMsg')).not.toContainText('Entrou no manifesto');
+  await expect(page.locator('#gate')).toBeHidden();
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('190 L');
 });
 
 test('sem rolagem horizontal em larguras de celular', async ({ page }) => {

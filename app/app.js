@@ -194,10 +194,10 @@ function desenha() {
       <span>Refeição <b>${f1(e.hRefP)}–${f1(e.hRefC)} h</b></span></p>
       <p class="nec">${informada} (${e.P} pessoas) · se encher, ${encher}</p>
       <p class="meta"><span>Remoção <b>${e.M || '—'}</b></span>
-      <span>Recebe e guarda <b>${e.K} kg</b></span>
-      <span>k <b>${e.k.toFixed(2).replace('.', ',')}</b> (${e.nk} ${e.nk === 1 ? 'intervalo' : 'intervalos'})</span></p>
-      ${av.length ? `<p class="aviso">${av.join('; ')}</p>` : ''}</article>`;
+      <span>Recebe e guarda <b>${e.K} kg</b></span></p>
+      </article>`;
   }).join('');
+  $('kNotas').innerHTML = estados.map(({ a, e }) => `<li>${a.id}: k ${e.k.toFixed(2).replace('.', ',')} (${e.nk} ${e.nk === 1 ? 'intervalo' : 'intervalos'})${e.kNoTeto ? ' — no teto' : ''}${e.capPorParametro ? ' — faixa por parâmetro' : ''}</li>`).join('');
   const m = CC.manifesto(abs, AGORA, +$('cap').value, hz, p);
   window.__man = m;
   if (!fotoAntes) fotoAntes = JSON.parse(JSON.stringify(m));
@@ -219,6 +219,7 @@ function receber(txt) {
     const r = CC.lerRelato(txt);
     const c = CC.codificarRelato(r);
     if (!recebidos[r.abrigo]) throw new Error('abrigo não cadastrado');
+    CC.instanteDoRelato(r, AGORA);
     if (recebidos[r.abrigo].includes(c)) {
       pendente = null;
       $('gate').hidden = true;

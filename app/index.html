@@ -66,7 +66,7 @@
 
   <section class="caixa">
     <h2>Recibo da central</h2>
-    <p class="nota">O visto traz litros, saída e remoções. Os 2 caracteres de eco dispensam ler o relato de volta.</p>
+    <p class="nota">Eco: 2 caracteres repetem o controle do relato, sem ditar o código de novo.</p>
     <div class="linha">
       <input id="vIn" placeholder="Cole ou digite o visto" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
       <button id="conferir" type="button">Conferir recibo</button>
@@ -96,7 +96,7 @@
 
 <section id="central" hidden>
   <p class="relogio">Relógio da operação: <strong id="relogio"></strong> <span class="ficha">cenário fictício</span></p>
-  <p class="nota">Faixa de água: a ponta pessimista assume a lotação até a capacidade (k pelo menos 1). A marca central usa a lotação informada e o k do abrigo. Doação ou perda que ninguém registrou fica fora da faixa.</p>
+  <p class="nota">Faixa pessimista: o pior estoque se o abrigo encher; a marca central é o que foi informado.</p>
 
   <section class="caixa">
     <h2>Receber um relato</h2>
@@ -146,6 +146,7 @@
 
   <section class="caixa">
     <h2>Recibo para o abrigo</h2>
+    <p class="nota">Eco: 2 caracteres repetem o controle do relato, sem ditar o código de novo.</p>
     <div class="grade">
       <label>Saída do caminhão<input id="sai" value="22:15" inputmode="numeric" placeholder="22:15"></label>
       <label>Remoções confirmadas<input id="vM" type="number" value="0" min="0"></label>
@@ -156,7 +157,9 @@
   </section>
 
   <details class="caixa">
-    <summary>Entrega, parâmetros e planilha</summary>
+    <summary>Detalhes / parâmetros</summary>
+    <p class="nota">k, intervalos e o crescimento sem capacidade ficam aqui. Não entram na fala da demo.</p>
+    <ul id="kNotas"></ul>
     <div class="grade">
       <label>Água por pessoa/dia
         <select id="pAgua">

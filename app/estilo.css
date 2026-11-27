@@ -97,8 +97,10 @@ textarea { width: 100%; }
 }
 .dita { font-size: 1rem; }
 .nota { color: #3d4a43; font-size: .92rem; font-weight: 500; }
-.ok { color: var(--ok); font-weight: 800; }
-.erro { color: var(--red); font-weight: 800; }
+#cMsg:not(:empty), #vMsg:not(:empty) { font-size: 1.35rem; font-weight: 800; padding: 12px 14px; border-radius: 12px; }
+#cMsg.ok, #vMsg.ok { color: var(--ok); background: #d8f3e4; }
+#cMsg.erro, #vMsg.erro { color: var(--red); background: var(--red-bg); }
+#cMsg.aviso { color: var(--amber); background: var(--amber-bg); }
 .aviso { color: var(--amber); font-weight: 700; }
 .gate { background: var(--amber-bg); border: 2px solid var(--amber); border-radius: 12px; padding: 12px; margin-top: 8px; }
 .cards { display: grid; gap: 12px; }
@@ -142,7 +144,8 @@ textarea { width: 100%; }
 @media (max-width: 799px) {
   .rol table, .rol tbody, .rol tr, .rol td { display: block; width: 100%; }
   .rol thead { display: none; }
-  .rol tr { border: 2px solid var(--line); border-radius: 14px; margin: 0 0 10px; padding: 8px 10px; background: var(--card); }
+  .rol tr { border: 2px solid var(--line); border-radius: 12px; margin: 0 0 6px; padding: 2px 8px; background: var(--card); }
+  .rol td { padding: 1px 0; font-size: .9rem; }
   .rol tr.mudou { border-color: var(--green-2); background: #8fd9a8; }
   .rol td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
   .rol td::before { content: attr(data-rotulo); font-weight: 800; text-align: left; }

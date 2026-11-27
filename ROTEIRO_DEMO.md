@@ -15,7 +15,7 @@ Mostre o iPhone. O relógio da central diz **cenário fictício**.
 Os números já estão certos: abrigo C, relato 17, 120 pessoas, 60 L, 90 refeições, 300 kg que consegue receber e guardar, 2 remoções, 21:45 do dia 6.
 
 1. Toque em **Gerar código do abrigo**.
-2. Aponte a linha de baixo: **QR com 30 símbolos**. São 9 grupos falados. Os hífens não entram no QR e não se falam.
+2. Aponte a linha de baixo: **QR com 30 símbolos**. São 9 grupos falados. Os hífens não entram no QR e não se falam. O último grupo se diz **controle M 4** (é o controle, não o campo M 2 das remoções).
 3. Toque em **Mostrar QR em tela cheia**. Brilho no máximo. Fale: "v2 neste cenário; um abrigo grande vira v3."
 4. Feche o QR. Toque em **Enviar por SMS**. O app de mensagens abre com o código e o número da central. Não precisa enviar se a sala não tiver sinal: volte e siga com o código já na tela.
 

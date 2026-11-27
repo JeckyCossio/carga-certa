@@ -63,10 +63,10 @@
     const t = compacta(txt), m = RE_REL.exec(t);
     if (!m) {
       // Símbolo a mais no fim: o miolo ainda tem cara de relato, o controle não.
-      if (t.length > 2 && RE_REL.test(t.slice(0, -1))) throw new Error('controle não confere: peça para repetir');
+      if (t.length > 2 && RE_REL.test(t.slice(0, -1))) throw new Error('controle não confere, peça para repetir');
       throw new Error('formato inválido');
     }
-    if (controle(t.slice(0, -2)) !== m[10]) throw new Error('controle não confere: peça para repetir');
+    if (controle(t.slice(0, -2)) !== m[10]) throw new Error('controle não confere, peça para repetir');
     const r = objetoRelato(m);
     if (paraQR(codificarRelato(r)) !== t) throw new Error('formato não canônico: confira zeros no fim');
     return r;
@@ -79,8 +79,10 @@
   }
   function extrairRelato(txt) {
     const bruto = String(txt || '').toUpperCase();
+    let formaSemControle = false;
     try { return lerRelato(bruto); } catch (e) {
-      if (/controle não confere|não canônico|símbolo colado/.test(e.message)) throw e;
+      if (/não canônico|símbolo colado/.test(e.message)) throw e;
+      if (/controle não confere/.test(e.message)) formaSemControle = true;
     }
     const reH = /[A-HJKMNP-TV-Z]{1,3}\d{1,3}-T\d{6}-P\d{1,4}-A\d{1,5}-R\d{1,5}-K\d{1,5}-D[01]-M\d{1,3}-[0-9A-HJKMNP-TV-Z]{2}/g;
     let achou;
@@ -91,6 +93,7 @@
         return r;
       } catch (e) {
         if (/símbolo colado|não canônico/.test(e.message)) throw e;
+        if (/controle não confere/.test(e.message)) formaSemControle = true;
       }
     }
     // Forma compacta, mas a vizinhança é a do texto original: espaço e pontuação separam, símbolo colado não.
@@ -108,9 +111,11 @@
           return r;
         } catch (e) {
           if (/símbolo colado|não canônico/.test(e.message)) throw e;
+          if (/controle não confere/.test(e.message)) formaSemControle = true;
         }
       }
     }
+    if (formaSemControle) throw new Error('controle não confere, peça para repetir');
     throw new Error('nenhum relato válido na mensagem');
   }
 
@@ -224,7 +229,8 @@
     if (anterior) {
       for (const f of ['A', 'R', 'M', 'P', 'K']) {
         const ant = anterior[f];
-        if (ant > 0 && (r[f] > 2 * ant || r[f] < ant / 2)) push(f, `${f} mudou mais que 2× (de ${ant} para ${r[f]})`);
+        const nome = { A: 'Água', R: 'Refeições', M: 'Remoções', P: 'Pessoas', K: 'Consigo receber e guardar' }[f];
+        if (ant > 0 && (r[f] > 2 * ant || r[f] < ant / 2)) push(f, `${nome} mudou mais que 2× (de ${ant} para ${r[f]})`);
       }
     }
     return avisos;

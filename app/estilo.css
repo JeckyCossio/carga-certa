@@ -63,9 +63,12 @@ button.aba.on { background: var(--green); color: #f4f0e4; }
 .abas { display: flex; gap: 8px; margin: 8px 0 0; }
 .passos { margin: 12px 0; padding-left: 1.2rem; }
 .passos li { margin: .25rem 0; }
-.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: .92rem; }
+.grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: .92rem; min-width: 0; }
 input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 48px;
   padding: 8px 10px;
   border: 2px solid var(--line);
@@ -77,7 +80,7 @@ textarea { width: 100%; }
 .check { flex-direction: row; align-items: center; gap: 8px; margin: 10px 0; font-weight: 600; }
 .check input { min-height: 0; width: 1.3rem; height: 1.3rem; }
 .botoes, .linha { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.linha input, .linha textarea { flex: 1; min-width: 12rem; }
+.linha input, .linha textarea { flex: 1; min-width: 0; }
 .bloco, .caixa {
   background: var(--card);
   border: 1px solid var(--line);
@@ -140,17 +143,17 @@ textarea { width: 100%; }
   .rol table, .rol tbody, .rol tr, .rol td { display: block; width: 100%; }
   .rol thead { display: none; }
   .rol tr { border: 2px solid var(--line); border-radius: 14px; margin: 0 0 10px; padding: 8px 10px; background: var(--card); }
-  .rol tr.mudou { border-color: var(--green-2); background: #e5f3ea; }
+  .rol tr.mudou { border-color: var(--green-2); background: #8fd9a8; }
   .rol td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
   .rol td::before { content: attr(data-rotulo); font-weight: 800; text-align: left; }
 }
 table { width: 100%; border-collapse: collapse; background: var(--card); }
-th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 6px; vertical-align: top; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 12px 10px; vertical-align: top; }
 td.num, th { white-space: nowrap; }
 .motivo { font-size: .78rem; font-weight: 600; color: #3d4a43; max-width: 14rem; white-space: normal; }
 .rol { overflow-x: auto; }
 th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
-tr.mudou td { background: #e5f3ea; font-weight: 800; }
+tr.mudou td { background: #8fd9a8; font-weight: 800; }
 .parametros { display: flex; gap: 12px; flex-wrap: wrap; }
 .parametros label { min-width: 8rem; }
 #csvout { white-space: pre-wrap; word-break: break-word; font-size: .8rem; }

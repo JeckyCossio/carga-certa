@@ -24,6 +24,7 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   await page.screenshot({ path: path.join(pasta, 'abrigo.png'), fullPage: true });
   await page.click('#gerar');
   const cod = (await page.textContent('#codRel')).trim();
+  await expect(page.locator('#dita')).toContainText('controle ' + cod.slice(-2).split('').join(' '));
   const esperado = await page.evaluate(() => CC.codificarRelato(CENARIO.novoRelatoC));
   expect(cod).toBe(esperado);
   const href = await page.getAttribute('#sms', 'href');
@@ -42,6 +43,7 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   await page.click('#tela');
 
   await page.click('#abaCentral');
+  await expect(page.locator('#cards article[data-id="A"] .nec')).toContainText('estoque cobre as 24 h');
   await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('190 L');
   await page.screenshot({ path: path.join(pasta, 'central.png'), fullPage: true });
 
@@ -60,6 +62,15 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   await page.click('#receber');
   await expect(page.locator('#cMsg')).toContainText('Recusado');
 
+  await page.fill('#smsIn', 'Carga Certa, do abrigo: ' + cod + '. Pode seguir.');
+  await page.click('#smsExtrair');
+  await expect(page.locator('#gate')).toBeVisible();
+  await expect(page.locator('#gateLista')).toContainText('Água');
+  await expect(page.locator('#gateLista')).toContainText('Refeições');
+  await page.fill('#cIn', compacto + '0');
+  await page.click('#receber');
+  await expect(page.locator('#gate')).toBeHidden();
+  await expect(page.locator('#cMsg')).toContainText('Recusado: controle não confere, peça para repetir');
   await page.fill('#smsIn', 'Carga Certa, do abrigo: ' + cod + '. Pode seguir.');
   await page.click('#smsExtrair');
   await expect(page.locator('#gate')).toBeVisible();
@@ -101,4 +112,16 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   const spell = await page.locator('#cIn, #vIn, #smsIn').evaluateAll(els => els.map(el => el.getAttribute('spellcheck') === 'false' && el.getAttribute('autocomplete') === 'off' && el.getAttribute('autocorrect') === 'off'));
   expect(spell).toEqual([true, true, true]);
   expect(erros).toEqual([]);
+});
+
+test('sem rolagem horizontal em larguras de celular', async ({ page }) => {
+  await page.goto('/index.html');
+  for (const w of [375, 390, 430, 440]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    for (const aba of ['#abaAbrigo', '#abaCentral']) {
+      await page.click(aba);
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(extra, `${aba} ${w}px`).toBe(0);
+    }
+  }
 });

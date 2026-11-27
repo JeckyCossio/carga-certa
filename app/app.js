@@ -11,7 +11,14 @@ function qr(el, txt) {
   el.dataset.modulos = q.getModuleCount();
   el.dataset.texto = CC.compacta(txt);
 }
-const ditavel = c => c.split('-').map(p => p.replace(/^([A-Z]+)(\d+)$/, '$1 $2')).join(' · ');
+const ditavel = c => {
+  const partes = c.split('-');
+  const ctl = partes.pop();
+  const corpo = partes.map(p => p.replace(/^([A-Z]+)(\d+)$/, '$1 $2')).join(' · ');
+  const falaCtl = [...ctl].join(' ');
+  return `${corpo} · controle ${falaCtl}`;
+};
+const NOME_CAMPO = { A: 'Água', R: 'Refeições', M: 'Remoções', P: 'Pessoas', K: 'Consigo receber e guardar' };
 
 document.querySelectorAll('input, textarea').forEach(el => {
   el.setAttribute('autocomplete', 'off');
@@ -178,11 +185,14 @@ function desenha() {
     const av = [];
     if (e.capPorParametro) av.push('sem capacidade: faixa por parâmetro');
     if (e.kNoTeto) av.push('k no teto (3): o consumo real pode ser maior');
+    const cobre = `estoque cobre as ${hz} h`;
+    const informada = e.necInformada === 0 ? cobre : `Para ${hz} h: <b>${e.necInformada} L</b>`;
+    const encher = e.necCapacidade === 0 ? cobre : `<b>${e.necCapacidade} L</b> (${e.cap})`;
     return `<article class="card" data-id="${a.id}"><header><h3>${a.nome}</h3><span>dado de ${f1(e.idade)} h</span></header>
       ${barraAgua(e)}
       <p class="meta"><span>Água <b>${f1(e.hAguaP)}–${f1(e.hAguaC)} h</b></span>
       <span>Refeição <b>${f1(e.hRefP)}–${f1(e.hRefC)} h</b></span></p>
-      <p class="nec">Para ${hz} h: <b>${e.necInformada} L</b> (${e.P} pessoas) · se encher, <b>${e.necCapacidade} L</b> (${e.cap})</p>
+      <p class="nec">${informada} (${e.P} pessoas) · se encher, ${encher}</p>
       <p class="meta"><span>Remoção <b>${e.M || '—'}</b></span>
       <span>Recebe e guarda <b>${e.K} kg</b></span>
       <span>k <b>${e.k.toFixed(2).replace('.', ',')}</b> (${e.nk} ${e.nk === 1 ? 'intervalo' : 'intervalos'})</span></p>
@@ -210,6 +220,8 @@ function receber(txt) {
     const c = CC.codificarRelato(r);
     if (!recebidos[r.abrigo]) throw new Error('abrigo não cadastrado');
     if (recebidos[r.abrigo].includes(c)) {
+      pendente = null;
+      $('gate').hidden = true;
       $('cMsg').className = 'ok';
       $('cMsg').textContent = `O relato ${r.abrigo}${r.n} já estava na central.`;
       return true;
@@ -220,7 +232,7 @@ function receber(txt) {
     if (avisos.length) {
       pendente = { r, c };
       $('gate').hidden = false;
-      $('gateLista').innerHTML = avisos.map(a => `<li><b>${a.campo}.</b> ${a.texto}</li>`).join('');
+      $('gateLista').innerHTML = avisos.map(a => `<li><b>${NOME_CAMPO[a.campo] || a.campo}.</b> ${a.texto}</li>`).join('');
       $('cMsg').className = 'aviso';
       $('cMsg').textContent = 'Fora do plausível. Confirme ou descarte — ainda não entrou no manifesto.';
       return false;
@@ -228,6 +240,8 @@ function receber(txt) {
     aceitar(r, c);
     return true;
   } catch (e) {
+    pendente = null;
+    $('gate').hidden = true;
     $('cMsg').className = 'erro';
     $('cMsg').textContent = 'Recusado: ' + e.message;
     return false;
@@ -240,6 +254,8 @@ $('smsExtrair').onclick = () => {
     $('cIn').value = CC.codificarRelato(r);
     receber($('cIn').value);
   } catch (e) {
+    pendente = null;
+    $('gate').hidden = true;
     $('cMsg').className = 'erro';
     $('cMsg').textContent = 'Recusado: ' + e.message;
   }

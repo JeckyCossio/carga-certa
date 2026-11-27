@@ -107,10 +107,6 @@
       <button id="receber" class="primario" type="button">Decodificar código</button>
       <button id="cam" type="button">Ler QR pela câmera</button>
     </div>
-    <label>SMS recebido
-      <textarea id="smsIn" rows="3" placeholder="Cole aqui a mensagem inteira" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-    </label>
-    <button id="smsExtrair" type="button">Extrair código do SMS</button>
     <p id="cMsg" role="status"></p>
     <div id="gate" class="gate" hidden>
       <p><strong>Confira antes de entrar no manifesto.</strong> O número está fora do plausível.</p>
@@ -120,6 +116,10 @@
         <button id="descartar" class="perigo" type="button">Descartar</button>
       </div>
     </div>
+    <label>SMS recebido
+      <textarea id="smsIn" rows="3" placeholder="Cole aqui a mensagem inteira" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    </label>
+    <button id="smsExtrair" type="button">Extrair código do SMS</button>
     <video id="v" playsinline muted hidden></video>
     <canvas id="cv" hidden></canvas>
   </section>

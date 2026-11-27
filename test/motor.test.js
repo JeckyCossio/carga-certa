@@ -145,6 +145,9 @@ test('símbolo a mais no fim é controle que não confere, no ditado e no SMS', 
   assert.throws(() => CC.extrairRelato(compacto + '0'), /controle não confere|símbolo colado/);
   assert.throws(() => CC.extrairRelato(ditado + '0'), /controle não confere|símbolo colado/);
   assert.throws(() => CC.extrairRelato('aviso ' + compacto + '0 fim'), /símbolo colado/);
+  const ruim = ditado.slice(0, -1) + (ditado.endsWith('A') ? 'B' : 'A');
+  assert.throws(() => CC.lerRelato(ruim), /controle não confere, peça para repetir/);
+  assert.throws(() => CC.extrairRelato('central: ' + ruim + ' fim'), /controle não confere, peça para repetir/);
   assert.equal(CC.extrairRelato('Carga Certa ' + compacto + ' recebido').A, 60);
 });
 

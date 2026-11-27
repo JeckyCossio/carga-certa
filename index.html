@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#143028">
+<title>Carga Certa</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone180.png">
+<link rel="icon" href="icone180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <img src="icone180.png" alt="" width="36" height="36">
+    <div>
+      <p class="olho">Apagão · estoque por voz, rádio ou SMS</p>
+      <h1>Carga Certa</h1>
+    </div>
+  </div>
+  <p class="rede" id="rede">…</p>
+</header>
+<p class="lead">O abrigo transforma o estoque num código de 30 símbolos. A central, sem internet, vê a faixa de água, monta a carga do caminhão e devolve um recibo curto; dois caracteres de eco conferem o relato.</p>
+<nav class="abas" aria-label="Modo">
+  <button id="abaAbrigo" class="aba on" type="button">1 · Abrigo</button>
+  <button id="abaCentral" class="aba" type="button">2 · Central</button>
+</nav>
+
+<section id="abrigo">
+  <ol class="passos">
+    <li>Confira os números do abrigo.</li>
+    <li>Gere o código (30 símbolos no QR), mostre, dite ou envie por SMS.</li>
+    <li>Quando a central responder, confira o recibo aqui.</li>
+  </ol>
+  <form id="formAbrigo" autocomplete="off">
+    <div class="grade">
+      <label>Abrigo<input id="fAb" value="C" maxlength="3" autocapitalize="characters"></label>
+      <label>Relato nº<input id="fN" type="number" inputmode="numeric" value="17" min="1"></label>
+      <label>Pessoas<input id="fP" type="number" inputmode="numeric" value="120" min="0"></label>
+      <label>Água agora (L)<input id="fA" type="number" inputmode="numeric" value="60" min="0"></label>
+      <label>Refeições<input id="fR" type="number" inputmode="numeric" value="90" min="0"></label>
+      <label>Consigo receber e guardar (kg)<input id="fK" type="number" inputmode="numeric" value="300" min="0"></label>
+      <label>Remoções (pessoas)<input id="fM" type="number" inputmode="numeric" value="2" min="0"></label>
+      <label>Hora do relato<input id="fT" value="21:45" inputmode="numeric" placeholder="21:45"></label>
+      <label>Dia do mês<input id="fDia" type="number" inputmode="numeric" value="6" min="1" max="31"></label>
+    </div>
+    <label class="check"><input id="fD" type="checkbox"> Chegou doação direta desde o último relato</label>
+    <button id="gerar" class="primario" type="button">Gerar código do abrigo</button>
+  </form>
+  <div id="blocoCod" class="bloco" hidden>
+    <p class="olho">Código para ditar, SMS ou QR</p>
+    <p class="cod" id="codRel"></p>
+    <p class="dita" id="dita"></p>
+    <div class="botoes">
+      <button id="mostrarQR" type="button">Mostrar QR em tela cheia</button>
+      <a id="sms" class="botao" href="#">Enviar por SMS</a>
+    </div>
+    <label class="linha">Número da central
+      <input id="smsNum" inputmode="tel" value="51999990000" placeholder="DDD e número">
+    </label>
+    <p class="nota">O SMS abre o app de mensagens com o código pronto. A central cola a mensagem do outro lado. Sem nome de pessoa.</p>
+  </div>
+
+  <section class="caixa">
+    <h2>Recibo da central</h2>
+    <p class="nota">Eco: 2 caracteres repetem o controle do relato, sem ditar o código de novo.</p>
+    <div class="linha">
+      <input id="vIn" placeholder="Cole ou digite o visto" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button id="conferir" type="button">Conferir recibo</button>
+    </div>
+    <p id="vMsg" role="status"></p>
+  </section>
+
+  <details class="caixa">
+    <summary>Lista de quem está no abrigo — só neste aparelho</summary>
+    <p class="nota">Nome e ano não vão no rádio, no QR nem no SMS. Vai só a contagem. Sem nome no ar é escolha nossa, não exigência da LGPD. Base: art. 7º, VII e art. 11, II, "e" (proteção da vida); art. 6º, III. Menor de idade: art. 14, só o necessário. Apagar a lista pede um PIN (art. 46).</p>
+    <div class="grade">
+      <label>Nome<input id="pNome" autocomplete="off"></label>
+      <label>Ano de nascimento<input id="pAno" type="number" inputmode="numeric" min="1900" max="2030"></label>
+    </div>
+    <label class="check"><input id="pRem" type="checkbox"> Precisa de remoção</label>
+    <div class="botoes">
+      <button id="pAdd" type="button">Incluir na lista</button>
+      <button id="pUsar" type="button">Usar a contagem no relato</button>
+      <button id="pCsv" type="button">Exportar CSV</button>
+      <button id="pPfif" type="button">Exportar PFIF</button>
+      <button id="pApagar" class="perigo" type="button">Apagar lista</button>
+    </div>
+    <p id="pResumo" class="nota"></p>
+    <ol id="pLista"></ol>
+  </details>
+</section>
+
+<section id="central" hidden>
+  <p class="relogio">Relógio da operação: <strong id="relogio"></strong> <span class="ficha">cenário fictício</span></p>
+  <p class="nota">Faixa pessimista: o pior estoque se o abrigo encher; a marca central é o que foi informado.</p>
+
+  <section class="caixa">
+    <h2>Receber um relato</h2>
+    <label>Código ditado
+      <input id="cIn" placeholder="C17-T062145-…" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+    </label>
+    <div class="botoes">
+      <button id="receber" class="primario" type="button">Decodificar código</button>
+      <button id="cam" type="button">Ler QR pela câmera</button>
+    </div>
+    <p id="cMsg" role="status"></p>
+    <div id="gate" class="gate" hidden>
+      <p><strong>Confira antes de entrar no manifesto.</strong> O número está fora do plausível.</p>
+      <ul id="gateLista"></ul>
+      <div class="botoes">
+        <button id="confirmo" class="primario" type="button">Confirmo estes números</button>
+        <button id="descartar" class="perigo" type="button">Descartar</button>
+      </div>
+    </div>
+    <label>SMS recebido
+      <textarea id="smsIn" rows="3" placeholder="Cole aqui a mensagem inteira" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    </label>
+    <button id="smsExtrair" type="button">Extrair código do SMS</button>
+    <video id="v" playsinline muted hidden></video>
+    <canvas id="cv" hidden></canvas>
+  </section>
+
+  <h2>Água agora</h2>
+  <div id="cards" class="cards"></div>
+
+  <h2>Manifesto do caminhão</h2>
+  <div class="parametros">
+    <label>Caminhão (kg)<input id="cap" type="number" value="700" min="0"></label>
+    <label>Horizonte (h)<input id="hor" type="number" value="24" min="1"></label>
+  </div>
+  <p class="nota">Ordem: quem tem menos autonomia de água no valor central. Quantidade: o que falta se o abrigo encher até a capacidade, limitada pelo que ele consegue receber e guardar e pelo que cabe no caminhão. Com dado novo a gente ainda planeja o enchimento, porque pode chegar gente antes do caminhão.</p>
+  <div class="lados">
+    <section>
+      <h3>Antes deste relato</h3>
+      <div id="manAntes"></div>
+    </section>
+    <section>
+      <h3>Depois</h3>
+      <div id="manDepois"></div>
+    </section>
+  </div>
+
+  <section class="caixa">
+    <h2>Recibo para o abrigo</h2>
+    <p class="nota">Eco: 2 caracteres repetem o controle do relato, sem ditar o código de novo.</p>
+    <div class="grade">
+      <label>Saída do caminhão<input id="sai" value="22:15" inputmode="numeric" placeholder="22:15"></label>
+      <label>Remoções confirmadas<input id="vM" type="number" value="0" min="0"></label>
+    </div>
+    <button id="visto" class="primario" type="button">Gerar recibo</button>
+    <p class="cod" id="codVis"></p>
+    <div id="qrVis"></div>
+  </section>
+
+  <details class="caixa">
+    <summary>Detalhes / parâmetros</summary>
+    <p class="nota">k, intervalos e o crescimento sem capacidade ficam aqui. Não entram na fala da demo.</p>
+    <ul id="kNotas"></ul>
+    <div class="grade">
+      <label>Água por pessoa/dia
+        <select id="pAgua">
+          <option value="3">3 L — ingestão de sobrevivência (Esfera, p. 142)</option>
+          <option value="15">15 L — recepção com estadia acima de 1 dia</option>
+        </select>
+      </label>
+      <label>Refeições/dia<input id="pRef" type="number" value="3" min="1"></label>
+      <label>Crescimento sem capacidade (%)<input id="pCres" type="number" value="20" min="0"></label>
+    </div>
+    <p class="nota">O crescimento sem capacidade é valor de exemplo, sem fonte. As refeições seguem o MPRS (3 por dia).</p>
+    <div class="grade">
+      <label>Entrega no abrigo<input id="eAb" value="D" maxlength="3" autocapitalize="characters"></label>
+      <label>Litros<input id="eL" type="number" value="100" min="0"></label>
+      <label>Dia<input id="eDia" type="number" value="6" min="1" max="31"></label>
+      <label>Hora<input id="eH" value="21:00" inputmode="numeric" placeholder="21:00"></label>
+    </div>
+    <button id="entrega" type="button">Registrar entrega</button>
+    <p id="eMsg" class="nota"></p>
+    <button id="csv" type="button">Exportar manifesto (CSV)</button>
+    <pre id="csvout"></pre>
+  </details>
+
+  <details class="caixa">
+    <summary>Buscar pessoa nas listas importadas</summary>
+    <p class="nota">Cole um CSV ou PFIF exportado por um abrigo. A busca fica neste notebook. Nada disso entra no código do rádio.</p>
+    <textarea id="importaLista" rows="4" placeholder="nome;ano;remocao ou XML PFIF" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="botoes">
+      <button id="importar" type="button">Importar lista</button>
+      <button id="limparBusca" class="perigo" type="button">Apagar listas importadas</button>
+    </div>
+    <label>Nome<input id="buscaNome" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+    <ul id="buscaRes"></ul>
+  </details>
+</section>
+
+<div id="tela" hidden>
+  <div id="qrTela"></div>
+  <p class="cod" id="codTela"></p>
+  <p class="nota">Brilho no máximo. Toque fora do QR para fechar. v2 no cenário; abrigo grande vira v3.</p>
+  <button id="imprimir" type="button">Imprimir (QR de 5,5 cm)</button>
+</div>
+<script src="motor.js"></script>
+<script src="central.js"></script>
+<script src="cenario_demo.js"></script>
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

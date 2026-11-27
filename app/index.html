@@ -23,7 +23,7 @@
   </div>
   <p class="rede" id="rede">…</p>
 </header>
-<p class="lead">O abrigo transforma o estoque num código curto. A central, sem internet, vê a faixa de água, monta a carga do caminhão e devolve um recibo de dois caracteres.</p>
+<p class="lead">O abrigo transforma o estoque num código de 30 símbolos. A central, sem internet, vê a faixa de água, monta a carga do caminhão e devolve um recibo curto; dois caracteres de eco conferem o relato.</p>
 <nav class="abas" aria-label="Modo">
   <button id="abaAbrigo" class="aba on" type="button">1 · Abrigo</button>
   <button id="abaCentral" class="aba" type="button">2 · Central</button>
@@ -32,7 +32,7 @@
 <section id="abrigo">
   <ol class="passos">
     <li>Confira os números do abrigo.</li>
-    <li>Gere o código e mostre o QR, dite ou envie por SMS.</li>
+    <li>Gere o código (30 símbolos no QR), mostre, dite ou envie por SMS.</li>
     <li>Quando a central responder, confira o recibo aqui.</li>
   </ol>
   <form id="formAbrigo" autocomplete="off">
@@ -95,7 +95,7 @@
 </section>
 
 <section id="central" hidden>
-  <p class="relogio">Relógio da operação: <strong id="relogio"></strong></p>
+  <p class="relogio">Relógio da operação: <strong id="relogio"></strong> <span class="ficha">cenário fictício</span></p>
   <p class="nota">Faixa de água: a ponta pessimista assume a lotação até a capacidade (k pelo menos 1). A marca central usa a lotação informada e o k do abrigo. Doação ou perda que ninguém registrou fica fora da faixa.</p>
 
   <section class="caixa">

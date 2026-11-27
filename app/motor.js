@@ -61,26 +61,54 @@
   }
   function lerRelato(txt) {
     const t = compacta(txt), m = RE_REL.exec(t);
-    if (!m) throw new Error('formato inválido');
+    if (!m) {
+      // Símbolo a mais no fim: o miolo ainda tem cara de relato, o controle não.
+      if (t.length > 2 && RE_REL.test(t.slice(0, -1))) throw new Error('controle não confere: peça para repetir');
+      throw new Error('formato inválido');
+    }
     if (controle(t.slice(0, -2)) !== m[10]) throw new Error('controle não confere: peça para repetir');
     const r = objetoRelato(m);
     if (paraQR(codificarRelato(r)) !== t) throw new Error('formato não canônico: confira zeros no fim');
     return r;
   }
 
+  function simboloColado(bruto, inicio, fim) {
+    const ant = inicio > 0 ? bruto[inicio - 1] : '';
+    const dep = fim < bruto.length ? bruto[fim] : '';
+    if (ALF.includes(ant) || ALF.includes(dep)) throw new Error('símbolo colado no código: peça para repetir');
+  }
   function extrairRelato(txt) {
     const bruto = String(txt || '').toUpperCase();
-    try { return lerRelato(bruto); } catch (e) { /* o SMS traz texto em volta do código */ }
-    const comHifen = /[A-HJKMNP-TV-Z]{1,3}\d{1,3}-T\d{6}-P\d{1,4}-A\d{1,5}-R\d{1,5}-K\d{1,5}-D[01]-M\d{1,3}-[0-9A-HJKMNP-TV-Z]{2}/g;
-    for (const cand of bruto.match(comHifen) || []) {
-      try { return lerRelato(cand); } catch (e) { /* próximo */ }
+    try { return lerRelato(bruto); } catch (e) {
+      if (/controle não confere|não canônico|símbolo colado/.test(e.message)) throw e;
     }
-    // Varre a forma compacta. Letras de fora (e I/L/O/U, que saem do alfabeto) não podem colar no abrigo.
-    const compact = bruto.replace(/[^0-9A-HJKMNP-TV-Z]/g, '');
+    const reH = /[A-HJKMNP-TV-Z]{1,3}\d{1,3}-T\d{6}-P\d{1,4}-A\d{1,5}-R\d{1,5}-K\d{1,5}-D[01]-M\d{1,3}-[0-9A-HJKMNP-TV-Z]{2}/g;
+    let achou;
+    while ((achou = reH.exec(bruto))) {
+      try {
+        const r = lerRelato(achou[0]);
+        simboloColado(bruto, achou.index, achou.index + achou[0].length);
+        return r;
+      } catch (e) {
+        if (/símbolo colado|não canônico/.test(e.message)) throw e;
+      }
+    }
+    // Forma compacta, mas a vizinhança é a do texto original: espaço e pontuação separam, símbolo colado não.
+    const idxs = [];
+    for (let i = 0; i < bruto.length; i++) if (ALF.includes(bruto[i])) idxs.push(i);
+    const compact = idxs.map(i => bruto[i]).join('');
     for (let i = 0; i < compact.length; i++) {
       const fim = Math.min(compact.length, i + 48);
-      for (let j = i + 20; j <= fim; j++) {
-        try { return lerRelato(compact.slice(i, j)); } catch (e) { /* ainda não */ }
+      for (let j = Math.max(i + 20, 0); j <= fim; j++) {
+        try {
+          const r = lerRelato(compact.slice(i, j));
+          const rawIni = idxs[i], rawFim = idxs[j - 1];
+          if (i > 0 && rawIni - idxs[i - 1] === 1) throw new Error('símbolo colado no código: peça para repetir');
+          if (j < idxs.length && idxs[j] - rawFim === 1) throw new Error('símbolo colado no código: peça para repetir');
+          return r;
+        } catch (e) {
+          if (/símbolo colado|não canônico/.test(e.message)) throw e;
+        }
       }
     }
     throw new Error('nenhum relato válido na mensagem');

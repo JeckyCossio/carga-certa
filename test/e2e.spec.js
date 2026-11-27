@@ -45,6 +45,17 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('190 L');
   await page.screenshot({ path: path.join(pasta, 'central.png'), fullPage: true });
 
+  const compacto = cod.replace(/-/g, '');
+  expect(compacto.length).toBe(30);
+  await expect(page.locator('.lead')).toContainText('30 símbolos');
+  await expect(page.locator('.lead')).toContainText('dois caracteres de eco');
+  await expect(page.locator('.ficha')).toHaveText('cenário fictício');
+
+  await page.fill('#cIn', compacto + '0');
+  await page.click('#receber');
+  await expect(page.locator('#cMsg')).toContainText('Recusado: controle não confere');
+  await expect(page.locator('#gate')).toBeHidden();
+
   await page.fill('#cIn', cod.replace('A60', 'A600'));
   await page.click('#receber');
   await expect(page.locator('#cMsg')).toContainText('Recusado');
@@ -59,7 +70,21 @@ test('fluxo offline: código, SMS, plausibilidade, manifesto e recibo', async ({
   await expect(page.locator('#manDepois tr[data-id="D"] .leva')).toHaveText('100 L');
   await expect(page.locator('#cards article[data-id="C"] .nec')).toContainText('332 L');
   await expect(page.locator('#cards article[data-id="C"] .nec')).toContainText('429 L');
+  await expect(page.locator('#cards article[data-id="C"]')).toContainText('60 L');
   await page.screenshot({ path: path.join(pasta, 'manifesto.png'), fullPage: true });
+
+  await page.locator('details').filter({ hasText: 'Entrega, parâmetros' }).locator('summary').click();
+  await page.selectOption('#pAgua', '15');
+  await expect(page.locator('#manDepois tr[data-id="B"] .leva')).toHaveText('300 L');
+  await expect(page.locator('#manDepois tr[data-id="D"] .leva')).toHaveText('250 L');
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('150 L');
+  await expect(page.locator('#manDepois tr[data-id="A"] .leva')).toHaveText('0 L');
+  await expect(page.locator('#cards article[data-id="B"]')).toContainText('0,0–0,0');
+  await expect(page.locator('#cards article[data-id="D"]')).toContainText('0,0–0,0');
+  await expect(page.locator('#cards article[data-id="C"]')).toContainText('0,6–1,3');
+  await expect(page.locator('#cards article[data-id="A"]')).toContainText('2,8–3,8');
+  await page.selectOption('#pAgua', '3');
+  await expect(page.locator('#manDepois tr[data-id="C"] .leva')).toHaveText('300 L');
 
   await page.click('#visto');
   const vis = (await page.textContent('#codVis')).trim();

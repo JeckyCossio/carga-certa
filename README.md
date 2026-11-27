@@ -13,6 +13,8 @@ npm start
 
 Abra [http://127.0.0.1:43123](http://127.0.0.1:43123). Aba **Abrigo** no celular, aba **Central** no notebook.
 
+O código do cenário tem **30 símbolos** no QR (9 grupos na fala; os hífens não entram no QR). Com o seletor em 3 L, depois do relato do C, o caminhão leva 300 L para o C, 300 L para o B, 100 L para o D e 0 L para o A. Em 15 L por pessoa/dia a fila passa a ser B 300 L, D 250 L, C 150 L e A 0 L. O recibo de 300 L só é gerado com o seletor de volta em 3 L. O relógio da central está marcado como cenário fictício.
+
 ```bash
 npm test          # motor, node:test
 npm run test:e2e  # Playwright: Chromium e WebKit com iPhone emulado, fluxo offline

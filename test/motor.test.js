@@ -137,6 +137,17 @@ test('SMS: o código é extraído do texto e um SMS sem código é recusado', ()
   assert.throws(() => CC.extrairRelato('cheguei bem, sem código'));
 });
 
+test('símbolo a mais no fim é controle que não confere, no ditado e no SMS', () => {
+  const ditado = CC.codificarRelato(demo);
+  const compacto = CC.paraQR(ditado);
+  assert.throws(() => CC.lerRelato(compacto + '0'), /controle não confere/);
+  assert.throws(() => CC.lerRelato(ditado + '0'), /controle não confere/);
+  assert.throws(() => CC.extrairRelato(compacto + '0'), /controle não confere|símbolo colado/);
+  assert.throws(() => CC.extrairRelato(ditado + '0'), /controle não confere|símbolo colado/);
+  assert.throws(() => CC.extrairRelato('aviso ' + compacto + '0 fim'), /símbolo colado/);
+  assert.equal(CC.extrairRelato('Carga Certa ' + compacto + ' recebido').A, 60);
+});
+
 test('plausibilidade bloqueante em A, R, M, P e K, também no 1º relato', () => {
   assert.equal(CC.alertasPlausibilidade(demo, null).length, 0, 'o relato da demo não trava');
   assert.ok(CC.alertasPlausibilidade({ ...demo, M: 200, P: 120 }, null).some(a => a.campo === 'M'));
@@ -237,7 +248,7 @@ test('mês do relato: dia 31 às 23h visto em 02/06 01h é 31/05', () => {
   assert.equal(CC.instanteDoRelato(r, agora), new Date(2024, 4, 31, 23, 0).getTime());
 });
 
-test('com 15 L/pessoa/dia, depois do relato novo: B e D secos, C ~1 h, A ~3 h', () => {
+test('com k congelado (não é a tela): 15 L, B e D secos, C ~1 h, A ~3 h', () => {
   const k = (440 / 375 + 1) / 2;
   const p = { aguaLdia: 15 };
   const A = CC.estado(ab('A', 300, t0 - 2 * H, 250, 900, 800, 400), t0, p);

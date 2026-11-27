@@ -42,7 +42,8 @@ $('gerar').onclick = () => {
   localStorage.setItem('ultimoRelato', c);
   codAtual = c;
   $('codRel').textContent = c;
-  $('dita').textContent = 'Para ditar: ' + ditavel(c) + '. Os hífens não se falam. 6 é "meia".';
+  const nSim = CC.paraQR(c).length;
+  $('dita').textContent = `QR com ${nSim} símbolos (neste cenário são 30). Os hífens não entram no QR e não se falam. 6 é "meia". Para ditar: ` + ditavel(c);
   $('blocoCod').hidden = false;
   $('sms').href = smsHref();
   qr($('qrTela'), c);
@@ -149,7 +150,8 @@ function tabelaMan(m, referencia) {
       const falta = l.falta
         ? `${l.falta} L<div class="motivo">${l.motivoFalta}${l.motivoFalta.startsWith('limite') ? ' · ' + l.K + ' kg' : ''}</div>`
         : '—';
-      return `<tr data-id="${l.id}" class="${mudou ? 'mudou' : ''}"><td>${i + 1}</td><td>${l.id}</td><td class="num">${l.precisa} L</td><td class="leva num">${l.leva} L</td><td class="falta">${falta}</td><td class="num">${l.M || '—'}</td></tr>`;
+      const cel = (rotulo, classe, html) => `<td data-rotulo="${rotulo}" class="${classe}">${html}</td>`;
+      return `<tr data-id="${l.id}" class="${mudou ? 'mudou' : ''}">${cel('Ordem', 'num', i + 1)}${cel('Abrigo', '', l.id)}${cel('Precisa', 'num', l.precisa + ' L')}${cel('Leva', 'leva num', l.leva + ' L')}${cel('Falta', 'falta', falta)}${cel('Remoção', 'num', l.M || '—')}</tr>`;
     }).join('') + '</tbody></table></div>';
 }
 
@@ -204,7 +206,7 @@ function aceitar(r, c) {
 }
 function receber(txt) {
   try {
-    const r = CC.extrairRelato(txt);
+    const r = CC.lerRelato(txt);
     const c = CC.codificarRelato(r);
     if (!recebidos[r.abrigo]) throw new Error('abrigo não cadastrado');
     if (recebidos[r.abrigo].includes(c)) {

@@ -133,8 +133,17 @@ textarea { width: 100%; }
 .barra .marca.cent { background: var(--green); width: 6px; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0 0; font-size: .92rem; }
 .meta b { font-variant-numeric: tabular-nums; }
+.ficha { display: inline-block; margin-left: 6px; padding: 2px 8px; border: 2px solid var(--amber); border-radius: 999px; color: var(--amber); font-size: .78rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; vertical-align: middle; }
 .lados { display: grid; gap: 12px; }
 @media (min-width: 800px) { .lados { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 799px) {
+  .rol table, .rol tbody, .rol tr, .rol td { display: block; width: 100%; }
+  .rol thead { display: none; }
+  .rol tr { border: 2px solid var(--line); border-radius: 14px; margin: 0 0 10px; padding: 8px 10px; background: var(--card); }
+  .rol tr.mudou { border-color: var(--green-2); background: #e5f3ea; }
+  .rol td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
+  .rol td::before { content: attr(data-rotulo); font-weight: 800; text-align: left; }
+}
 table { width: 100%; border-collapse: collapse; background: var(--card); }
 th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 6px; vertical-align: top; }
 td.num, th { white-space: nowrap; }

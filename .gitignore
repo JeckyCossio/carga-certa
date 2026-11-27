@@ -1,0 +1,8 @@
+node_modules/
+.cert/
+app/carga-certa-ca.crt
+saida/
+test-results/
+playwright-report/
+blob-report/
+.DS_Store
